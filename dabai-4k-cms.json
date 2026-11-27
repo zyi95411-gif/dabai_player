@@ -1,0 +1,96 @@
+{
+  "code": 1,
+  "msg": "ok",
+  "page": 1,
+  "pagecount": 1,
+  "limit": 20,
+  "total": 6,
+  "class": [
+    {"type_id": "space4k", "type_name": "4K 纪录·太空"},
+    {"type_id": "anim4k", "type_name": "4K 动画"},
+    {"type_id": "classic", "type_name": "经典短片"},
+    {"type_id": "test", "type_name": "测试片"}
+  ],
+  "list": [
+    {
+      "vod_id": "nasa-earth-4k",
+      "vod_name": "NASA 4K：从太空看地球",
+      "vod_pic": "https://archive.org/services/img/NASA-Ultra-High-Definition",
+      "vod_remarks": "2160p",
+      "vod_year": "2015",
+      "vod_area": "NASA",
+      "vod_director": "NASA",
+      "vod_actor": "",
+      "vod_content": "NASA 公共领域 4K 素材：宇航员在国际空间站拍摄的地球，真正的 2160p 4K。",
+      "type_id": "space4k",
+      "type_name": "4K 纪录·太空",
+      "vod_play_from": "4K",
+      "vod_play_url": "4K$https://archive.org/download/NASA-Ultra-High-Definition/4K-Crew-Earth-Observations_DEC-2015.mp4"
+    },
+    {
+      "vod_id": "nasa-eva-4k",
+      "vod_name": "NASA 4K：舱外活动 EVA",
+      "vod_pic": "https://archive.org/services/img/NASA-Ultra-High-Definition",
+      "vod_remarks": "2160p",
+      "vod_year": "2015",
+      "vod_area": "NASA",
+      "vod_content": "NASA 公共领域 4K 素材：舱外活动（太空行走）实拍。",
+      "type_id": "space4k",
+      "type_name": "4K 纪录·太空",
+      "vod_play_from": "4K",
+      "vod_play_url": "4K$https://archive.org/download/NASA-Ultra-High-Definition/EVA%20-%204K%20Extravehicular%20Activity%20%28EVA%29.mp4"
+    },
+    {
+      "vod_id": "sintel",
+      "vod_name": "Sintel",
+      "vod_pic": "https://archive.org/services/img/Sintel",
+      "vod_remarks": "2048p",
+      "vod_year": "2010",
+      "vod_area": "Blender",
+      "vod_content": "Blender Foundation 开源电影（CC-BY），2048p 高清版。",
+      "type_id": "anim4k",
+      "type_name": "4K 动画",
+      "vod_play_from": "2048p",
+      "vod_play_url": "2048p$https://archive.org/download/Sintel/sintel-2048-surround.mp4"
+    },
+    {
+      "vod_id": "big-buck-bunny",
+      "vod_name": "Big Buck Bunny",
+      "vod_pic": "https://archive.org/services/img/BigBuckBunny_124",
+      "vod_remarks": "720p",
+      "vod_year": "2008",
+      "vod_area": "Blender",
+      "vod_content": "Blender Foundation 开源短片（CC-BY）。",
+      "type_id": "classic",
+      "type_name": "经典短片",
+      "vod_play_from": "720p",
+      "vod_play_url": "720p$https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4"
+    },
+    {
+      "vod_id": "tears-of-steel",
+      "vod_name": "Tears of Steel",
+      "vod_pic": "https://archive.org/services/img/Tears-of-Steel",
+      "vod_remarks": "1080p HLS",
+      "vod_year": "2012",
+      "vod_area": "Blender",
+      "vod_content": "Blender Foundation 开源电影（CC-BY），HLS 流。",
+      "type_id": "classic",
+      "type_name": "经典短片",
+      "vod_play_from": "HLS",
+      "vod_play_url": "HLS$https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    },
+    {
+      "vod_id": "elephants-dream",
+      "vod_name": "Elephants Dream",
+      "vod_pic": "https://archive.org/services/img/ElephantsDream",
+      "vod_remarks": "720p",
+      "vod_year": "2006",
+      "vod_area": "Blender",
+      "vod_content": "Blender Foundation 开源电影（CC-BY）。",
+      "type_id": "classic",
+      "type_name": "经典短片",
+      "vod_play_from": "720p",
+      "vod_play_url": "720p$https://archive.org/download/ElephantsDream/ed_hd_512kb.mp4"
+    }
+  ]
+}
