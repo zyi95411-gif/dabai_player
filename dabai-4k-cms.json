@@ -4,12 +4,32 @@
   "page": 1,
   "pagecount": 1,
   "limit": 20,
-  "total": 6,
+  "total": 8,
   "class": [
-    {"type_id": "space4k", "type_name": "4K 纪录·太空"},
-    {"type_id": "anim4k", "type_name": "4K 动画"},
-    {"type_id": "classic", "type_name": "经典短片"},
-    {"type_id": "test", "type_name": "测试片"}
+    {
+      "type_id": "space4k",
+      "type_name": "4K 纪录·太空"
+    },
+    {
+      "type_id": "anim4k",
+      "type_name": "4K 动画"
+    },
+    {
+      "type_id": "classic",
+      "type_name": "经典短片"
+    },
+    {
+      "type_id": "movie",
+      "type_name": "全球电影"
+    },
+    {
+      "type_id": "short",
+      "type_name": "短剧·短片"
+    },
+    {
+      "type_id": "test",
+      "type_name": "测试片"
+    }
   ],
   "list": [
     {
@@ -91,6 +111,32 @@
       "type_name": "经典短片",
       "vod_play_from": "720p",
       "vod_play_url": "720p$https://archive.org/download/ElephantsDream/ed_hd_512kb.mp4"
+    },
+    {
+      "vod_id": "nosferatu-1922",
+      "vod_name": "诺斯费拉图 Nosferatu",
+      "vod_pic": "https://archive.org/services/img/Nosferatu1922",
+      "vod_remarks": "720p",
+      "vod_year": "1922",
+      "vod_area": "德国",
+      "vod_content": "公共版权默片经典：吸血鬼诺斯费拉图，archive.org 原片。",
+      "type_id": "movie",
+      "type_name": "全球电影",
+      "vod_play_from": "720p",
+      "vod_play_url": "720p$https://archive.org/download/Nosferatu1922/Nosferatu.mp4"
+    },
+    {
+      "vod_id": "the-general-1926",
+      "vod_name": "将军号 The General",
+      "vod_pic": "https://archive.org/services/img/TheGeneral1926",
+      "vod_remarks": "720p",
+      "vod_year": "1926",
+      "vod_area": "美国",
+      "vod_content": "公共版权默片经典：巴斯特·基顿《将军号》，archive.org 原片。",
+      "type_id": "movie",
+      "type_name": "全球电影",
+      "vod_play_from": "720p",
+      "vod_play_url": "720p$https://archive.org/download/TheGeneral1926/The_General_1926_720p.mp4"
     }
   ]
 }
