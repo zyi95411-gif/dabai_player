@@ -1,0 +1,27 @@
+workflows:
+  ios-unsigned:
+    name: iOS Unsigned IPA
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push
+    scripts:
+      - name: Unzip project
+        script: |
+          ls -la
+          unzip -o dabai-player.zip -d .
+          ls -la dabai-player/
+      - name: Build archive unsigned
+        script: |
+          xcodebuild -project dabai-player/DabaiPlayer.xcodeproj -scheme DabaiPlayer -configuration Release -destination 'generic/platform=iOS' -archivePath build/DabaiPlayer.xcarchive CODE_SIGNING_ALLOWED=NO archive
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/DabaiPlayer.xcarchive/Products/Applications/DabaiPlayer.app Payload/
+          zip -r DabaiPlayer-unsigned.ipa Payload
+          ls -lh DabaiPlayer-unsigned.ipa
+    artifacts:
+      - DabaiPlayer-unsigned.ipa
