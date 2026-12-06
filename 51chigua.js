@@ -28,11 +28,61 @@ function cleanHost(value) {
 
 function fetchText(url) {
     try {
-        const res = globalThis.req(url, { headers: { 'User-Agent': UA, Referer: host + '/', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }, timeout: 15000 });
-        return String((res && res.content) || '');
+        let address = url;
+        for (let hop = 0; hop < 6; hop++) {
+            const res = globalThis.req(address, { headers: { 'User-Agent': UA, Referer: host + '/', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }, timeout: 15000, redirect: false });
+            if (!res) return '';
+            const code = res.code || 0;
+            const headers = res.headers || {};
+            const loc = headers.location || headers.Location;
+            if (code >= 300 && code < 400 && loc) {
+                const next = String(Array.isArray(loc) ? loc[0] : loc);
+                address = /^https?:\/\//.test(next) ? next : (next.startsWith('//') ? 'https:' + next : host + (next.startsWith('/') ? next : '/' + next));
+                continue;
+            }
+            return String(res.content || '');
+        }
+        return '';
     } catch (e) {
         return '';
     }
+}
+
+// 从 WordPress feed (/feed/) 解析最新文章. 原因: 首页静态 HTML 里主列表是 JS 渲染的,
+// 直接抓只能抓到顶部导航“官方活动”下拉里的两条: /archives/187826/ 原创招募、/archives/144493/ 百万现金扶持,
+// 主列表文章根本不在静态 HTML 里. feed 是 WordPress 6.9 的标准 RSS, 有 10 条, 标题/link/图都在里面.
+// 图不在 img src 里, 在 z-image-loader-url="https://pic.ksfwni.cn/..." 里, 只找 src 会一张都抓不到.
+function parseFeed(xml) {
+    const list = [];
+    const seen = {};
+    const items = String(xml || '').match(/<item>([\s\S]*?)<\/item>/g) || [];
+    for (const item of items) {
+        const lm = item.match(/<link>\s*(?:<!\[CDATA\[)?\s*(https?:\/\/[^<\s]+\/archives\/(\d+)\/)[^<]*?(?:\]\]>)?\s*<\/link>/);
+        if (!lm) continue;
+        const id = lm[2];
+        if (seen[id]) continue;
+        let name = '';
+        const tm = item.match(/<title>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/title>/);
+        if (tm) name = stripTags(tm[1]).replace(/<!\[CDATA\[/g, '').replace(/\]\]>/g, '').trim();
+        if (!name || name.length < 8) continue;
+        seen[id] = 1;
+        let pic = '';
+        const pm = item.match(/z-image-loader-url=["'](https?:\/\/pic\.ksfwni\.cn\/[^"']+?\.(?:jpe?g|png|webp))["']/);
+        if (pm) pic = pm[1];
+        else {
+            const pm2 = item.match(/https?:\/\/pic\.ksfwni\.cn\/[^"'\s<>]+?\.(?:jpe?g|png|webp)/);
+            if (pm2) pic = pm2[0];
+        }
+        list.push({ vod_id: id, vod_name: name, vod_pic: pic, vod_remarks: '' });
+        if (list.length >= 10) break;
+    }
+    return list;
+}
+
+function latestList() {
+    const feed = parseFeed(fetchText(host + '/feed/'));
+    if (feed.length) return feed;
+    return parseList(fetchText(host + '/'));
 }
 
 function absUrl(path) {
@@ -106,17 +156,20 @@ export default {
     },
 
     home() {
-        return { class: [{ type_id: 'latest', type_name: '最新' }], filters: {} };
+        return { class: [{ type_id: 'latest', type_name: '最新' }], filters: {}, list: latestList() };
     },
 
     homeVod() {
-        const html = fetchText(host + '/');
-        return { list: parseList(html) };
+        return { list: latestList() };
     },
 
     category(tid, pg) {
         const page = parseInt(pg, 10) || 1;
-        const html = fetchText(page <= 1 ? host + '/' : host + '/page/' + page + '/');
+        if (page <= 1) {
+            const list = latestList();
+            return { page: page, pagecount: 3291, limit: list.length, total: 3291, list: list };
+        }
+        const html = fetchText(host + '/page/' + page + '/');
         const list = parseList(html);
         return { page: page, pagecount: 3291, limit: list.length, total: list.length * 3291, list: list };
     },
