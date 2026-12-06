@@ -27,22 +27,10 @@ function cleanHost(value) {
 }
 
 function fetchText(url) {
+    // 直接抓, 让底层自己跟跳转. 之前手动跟跳转的版本在映匣里可能拿不到 res.code/headers, 反而返回空.
     try {
-        let address = url;
-        for (let hop = 0; hop < 6; hop++) {
-            const res = globalThis.req(address, { headers: { 'User-Agent': UA, Referer: host + '/', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }, timeout: 15000, redirect: false });
-            if (!res) return '';
-            const code = res.code || 0;
-            const headers = res.headers || {};
-            const loc = headers.location || headers.Location;
-            if (code >= 300 && code < 400 && loc) {
-                const next = String(Array.isArray(loc) ? loc[0] : loc);
-                address = /^https?:\/\//.test(next) ? next : (next.startsWith('//') ? 'https:' + next : host + (next.startsWith('/') ? next : '/' + next));
-                continue;
-            }
-            return String(res.content || '');
-        }
-        return '';
+        const res = globalThis.req(url, { headers: { 'User-Agent': UA, Referer: host + '/', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }, timeout: 15000 });
+        return String((res && res.content) || '');
     } catch (e) {
         return '';
     }
@@ -57,9 +45,14 @@ function parseFeed(xml) {
     const seen = {};
     const items = String(xml || '').match(/<item>([\s\S]*?)<\/item>/g) || [];
     for (const item of items) {
+        let id = '';
         const lm = item.match(/<link>\s*(?:<!\[CDATA\[)?\s*(https?:\/\/[^<\s]+\/archives\/(\d+)\/)[^<]*?(?:\]\]>)?\s*<\/link>/);
-        if (!lm) continue;
-        const id = lm[2];
+        if (lm) id = lm[2];
+        else {
+            const im = item.match(/\/archives\/(\d+)\//);
+            if (im) id = im[1];
+        }
+        if (!id) continue;
         if (seen[id]) continue;
         let name = '';
         const tm = item.match(/<title>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/title>/);
