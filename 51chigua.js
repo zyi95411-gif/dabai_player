@@ -49,20 +49,42 @@ function stripTags(s) {
 function parseList(html) {
     const list = [];
     const seen = {};
-    // 抓 /archives/123456/ 链接, 链接里的文字当标题
-    const re = /href="(\/archives\/(\d+)\/)"[^>]*>([\s\S]{4,200}?)<\/a>/g;
+    // 旧版只认 <a> 里 200 字以内的标题, 真实卡片里有图+标题+作者日期, 远超 200 字, 全漏了,
+    // 只剩“原创招募”“百万现金扶持”这种短链接. 新版: 按 <a> 逐个抓, 内文放宽到 2000 字,
+    // 标题优先取里面的 h2/h3, 再取 a 的 title 属性; 图只在 a 本身或附近 800 字里找, 不跨文章.
+    const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/g;
     let m;
     while ((m = re.exec(html)) !== null) {
-        const id = m[2];
+        const attrs = m[1] || '', inner = m[2] || '';
+        const hm = attrs.match(/href=["']\/archives\/(\d+)\/["']/);
+        if (!hm) continue;
+        const id = hm[1];
         if (seen[id]) continue;
+        let name = '';
+        const h = inner.match(/<h[123][^>]*>([\s\S]*?)<\/h[123]>/);
+        if (h) name = stripTags(h[1]);
+        if (!name) {
+            const ta = attrs.match(/title=["']([^"']+)["']/);
+            if (ta) name = ta[1].trim();
+        }
+        if (!name) name = stripTags(inner).slice(0, 60);
+        // 短标题多半是导航/招募横幅, 不是正文; 没标题的纯图片链接也跳过, 等后面标题链接再抓同一 id
+        if (!name || name.length < 8) continue;
         seen[id] = 1;
-        const name = stripTags(m[3]);
-        if (!name || name.length < 4) continue;
-        // 在链接前后找一张图当封面
         let pic = '';
-        const seg = html.slice(Math.max(0, m.index - 2000), m.index + 2000);
-        const pm = seg.match(/https?:\/\/pic\.ksfwni\.cn\/[^"'\s]+?\.(?:jpe?g|png|gif|webp)/);
+        const pm = inner.match(/https?:\/\/pic\.ksfwni\.cn\/[^"'\s]+?\.(?:jpe?g|png|webp)/);
         if (pm) pic = pm[0];
+        else {
+            // 封面一般在标题链接前面那个图片链接里, 取链接前面 800 字里最后一个图, 不要取更早的上一篇文章的图
+            const before = html.slice(Math.max(0, m.index - 800), m.index);
+            const all = [...before.matchAll(/https?:\/\/pic\.ksfwni\.cn\/[^"'\s]+?\.(?:jpe?g|png|webp)/g)];
+            if (all.length) pic = all[all.length - 1][0];
+            else {
+                const after = html.slice(m.index, Math.min(html.length, m.index + 800));
+                const pm2 = after.match(/https?:\/\/pic\.ksfwni\.cn\/[^"'\s]+?\.(?:jpe?g|png|webp)/);
+                if (pm2) pic = pm2[0];
+            }
+        }
         list.push({ vod_id: id, vod_name: name, vod_pic: pic, vod_remarks: '' });
         if (list.length >= 20) break;
     }
